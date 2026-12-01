@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based so the toggle can override the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Palette carried over from the original site */
+@theme {
+  --color-accent: #ff6e43;
+  --color-accent-ink: #b8401c; /* readable orange for small text */
+  --color-navy: #073054;
+  --color-navy-2: #0b3a92;
+  --color-sky: #9bd0ff;
+  --color-sun: #f8ef96;
+
+  --font-display: var(--font-indie-flower), cursive;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --bg: #fffbe8;
+  --surface: #ffffff;
+  --surface-2: #eaf5ff;
+  --text: #1c2838;
+  --muted: #5a6878;
+  --border: #ece3b8;
+}
+
+.dark {
+  --bg: #151a23;
+  --surface: #1e2530;
+  --surface-2: #263142;
+  --text: #edf1f6;
+  --muted: #9ba9b9;
+  --border: #2e394a;
+  --color-accent-ink: #ff8a66;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.material-symbols-rounded {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  line-height: 1;
+  user-select: none;
+}
+.material-symbols-rounded.filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* Shared form styles (declared as utilities so they can be composed with @apply) */
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted/70 outline-none transition focus:border-navy-2 focus:ring-2 focus:ring-sky/60 dark:focus:border-sky;
+}
+
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-navy hover:bg-navy hover:text-white dark:hover:bg-sky dark:hover:text-navy;
+}
+
+@utility btn-ghost {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+
+@utility btn-danger {
+  @apply btn border border-red-300 bg-surface text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950;
+}

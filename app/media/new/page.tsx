@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { MediaForm } from "@/components/MediaForm";
+import { requireUser } from "@/lib/auth";
+import { getMediaType } from "@/lib/media";
+
+export const metadata: Metadata = { title: "Add media" };
+
+export default function NewMediaPage({ searchParams }: PageProps<"/media/new">) {
+  return (
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-6 font-display text-4xl text-accent-ink">Add to your archive</h1>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-2" />}>
+        <NewMedia searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function NewMedia({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ type }] = await Promise.all([searchParams, requireUser("/media/new")]);
+  const defaultType = getMediaType(typeof type === "string" ? type : null)?.value;
+  return <MediaForm defaultType={defaultType} />;
+}

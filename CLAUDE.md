@@ -1,34 +1,41 @@
 # CLAUDE.md
 
-## Overview
-"What I Did This Summer" (Summer 2024) is a static personal site that shows off hobbies. It is plain HTML with inline CSS and inline vanilla JS. There is no framework, no build step, and no dependencies. To run it, open `homePage.html` in a browser or serve the folder with any static server.
+@AGENTS.md
 
-## Structure
-- `homePage.html`: the landing page. Hobby cards (`.wrapper`) link to the category pages. It also has:
-  - a dark-mode toggle (`#theme-toggle` adds or removes `body.dark`)
-  - a search filter (`#search-bar` matches against the `.rbtn` link text)
-  - a "+" button (`#add-hobby`) that adds a hobby card from an uploaded image (FileReader → data URL)
-- Category pages: `books.html`, `TV_Movies.html`, `videos.html`, `Songs.html`, `webProjects.html` (currently **empty**).
-- Images (`.jpg`, `.JPG`, `.PNG`, `.WEBP`, `.jpeg`) sit flat in the project root and are referenced by relative filename. Match the filename case exactly (e.g. `MidnightLibrary.JPG`, `sm.WEBP`), because hosting is case-sensitive.
+## Project
+**Media Archive** is a multi-user app for logging books, movies, TV, music, videos and projects, with public profiles at `/u/[username]`. It's built with Next.js 16 (App Router), TypeScript, Tailwind v4 and Supabase (Auth, Postgres, Storage), and deploys to Vercel. The original static site ("What I Did This Summer") is in `legacy/` and is reference only, so don't edit it or import from it.
+
+Commands: `npm run dev`, `npm run build` (also type-checks), `npm run lint`. There is no test suite yet.
+
+## Next.js 16 specifics (these differ from older versions)
+- **`cacheComponents: true`.** Anything that reads cookies, `params` or `searchParams` must render inside `<Suspense>`, or the build fails.
+  - Pattern used throughout: the page component is synchronous and renders the static heading, plus `<Suspense fallback={skeleton}><AsyncContent params={params} /></Suspense>`. The promise is passed down, not awaited in the page.
+  - No `use cache` is used yet, so all data is dynamic.
+- **Middleware is now `proxy.ts`**, with `export function proxy`. It refreshes the Supabase session and redirects for protected routes (`lib/supabase/proxy.ts`).
+- `error.tsx` receives `retry` (not `reset`). `PageProps<"/route">` and `LayoutProps` are global types generated at build.
+- For refreshing data after a Server Action: use `refresh()` from `next/cache`, or `redirect()`.
+- Check the bundled docs in `node_modules/next/dist/docs/` before using an unfamiliar API.
+
+## Data and auth
+- Schema: `supabase/migrations/0001_init.sql`. Tables:
+  - `profiles`: created by a trigger on sign-up; the username comes from signup metadata.
+  - `media_items`, with enums `media_type` (book | movie | tv | music | video | project) and `media_status`.
+  - Keep `lib/types.ts` in sync with the schema; the types are written by hand.
+- **RLS is the real security boundary.** Server Actions still filter by `user_id` and re-check the user with `requireUser()`. Never trust client input for ownership.
+- Covers go to the public Storage bucket `covers` at `<user_id>/<uuid>.<ext>`. Upload happens in the `saveMedia` Server Action (5 MB limit; `serverActions.bodySizeLimit` is `6mb`). Old covers are deleted when replaced or removed.
+- Supabase clients:
+  - `lib/supabase/server.ts`: async, reads cookies. Use it in Server Components, Actions and Route Handlers.
+  - `lib/supabase/client.ts`: browser client.
+- Read the current user only through `lib/auth.ts` (`getCurrentUser`, `requireUser`, `getCurrentProfile`, all wrapped in React `cache`).
+- Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `..._ANON_KEY`), `NEXT_PUBLIC_SITE_URL`.
 
 ## Conventions
-- Every page is self-contained: `<style>` goes in `<head>` and `<script>` goes at the end of `<body>`. There are no shared CSS or JS files, so a cross-page style change has to be repeated on each page.
-- Category page layout: a `header` (Material Icons), then `.content` (flex), which holds an `aside` sidebar nav and a `main` area of item cards.
-  - Sidebar links use `.nav-link`. The current page's link gets `.active`, and its `<span>` gets `id="active-span"`.
-  - The sidebar is copied into every category page. If you add or rename a page, update every sidebar and the card on `homePage.html`.
-- Palette: orange accent `#FF6E43`, navy hover `#073054` / `#0B3A92`, light blue `#9BD0FF`, home background `#F8EF96`.
-- Fonts: Indie Flower (home page), Material Icons (category pages).
-- Anything a user adds through `prompt()` and the file input lives only in the DOM. Nothing persists across reloads.
-- `books.html` has a "Recommend Books" button. It uses bag-of-words cosine similarity between `readingHistory` and a hardcoded `bookDatabase`.
-
-## Known issues
-- `homePage.html` footer links use `herf` instead of `href`, so they don't work.
-- `homePage.html`: `hobbyName` is declared inside the `#add-hobby` click handler but used in the `#file-input` change handler. Adding a hobby throws a ReferenceError.
-- `webProjects.html` is empty, but the home page and the sidebars link to it.
-- The sidebar "About" link points to `#`.
-
-## Testing
-There are no automated tests. To check a change, open the pages in a browser and try:
-- navigation between pages
-- the dark-mode toggle and search on the home page
-- the add (+) buttons and book recommendations
+- Server Actions live in `app/actions/*.ts`, return `FormState` (`{ error?, message? }`), and are used with `useActionState`. Client forms submit via `submitWithoutReset()` (`lib/forms.ts`) so React 19 doesn't clear the fields on a validation error.
+- Media-type labels, icons and cover aspect ratios all come from `MEDIA_TYPES` in `lib/media.ts`. Add new types there and to the SQL enum.
+- Styling:
+  - Tailwind with tokens in `app/globals.css`: `bg`, `surface`, `surface-2`, `ink`, `muted`, `line`, plus the brand colors `accent` #FF6E43, `navy`, `sky`, `sun`.
+  - Use `text-accent-ink` for orange text, because raw `accent` fails contrast on light backgrounds.
+  - Shared `@utility` classes: `field`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`.
+  - Dark mode uses the `.dark` class on `<html>` (`ThemeToggle` plus an inline script in the layout).
+- Fonts: Indie Flower via `font-display` for headings, Geist for body text. Icons are Material Symbols Rounded via `<Icon name="..." />`.
+- Images: use `next/image`. Remote images are only allowed from `**.supabase.co` Storage (`next.config.ts`). Bundled images live in `public/covers` and `public/categories`.
