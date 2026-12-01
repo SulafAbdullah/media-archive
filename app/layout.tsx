@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Indie_Flower } from "next/font/google";
-import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -11,8 +10,8 @@ export const metadata: Metadata = {
   description: "Keep an archive of the books, shows, music, videos and projects you love — and share it.",
 };
 
-// Runs before paint so the saved theme never flashes.
-const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+// Runs before paint so the saved theme and sidebar state never flash.
+const themeScript = `try{var d=document.documentElement,t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark');if(localStorage.getItem('nav')==='collapsed')d.classList.add('nav-collapsed')}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-screen font-sans">
-        <AppShell>{children}</AppShell>
+        {children}
       </body>
     </html>
   );

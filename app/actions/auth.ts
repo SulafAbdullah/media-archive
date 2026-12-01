@@ -2,10 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { findEmailByUsername, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
-
-const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
+import { validateUsername } from "@/lib/usernames";
 
 /** Only allow redirects to paths on this site. */
 function safeNext(value: FormDataEntryValue | null, fallback = "/dashboard") {
@@ -18,14 +18,32 @@ async function siteOrigin() {
   return origin ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
+// Same message whether the username/email exists or not, so the form
+// can't be used to discover who has an account.
+const BAD_LOGIN = "Wrong username/email or password.";
+
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const identifier = String(formData.get("identifier") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Enter your email and password." };
+  if (!identifier || !password) return { error: "Enter your username or email, and your password." };
+
+  let email = identifier;
+  if (!identifier.includes("@")) {
+    // Username sign-in: look the email up on the server (needs the secret key).
+    if (!isAdminConfigured) {
+      return { error: "Username sign-in isn’t set up on this server yet. Please use your email." };
+    }
+    const username = identifier.toLowerCase().replace(/^@/, "");
+    const found = /^[a-z0-9_]{3,24}$/.test(username) ? await findEmailByUsername(username) : null;
+    if (!found) return { error: BAD_LOGIN };
+    email = found;
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: error.message };
+  if (error) {
+    return { error: error.code === "invalid_credentials" ? BAD_LOGIN : error.message };
+  }
 
   redirect(safeNext(formData.get("next")));
 }
@@ -36,9 +54,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const displayName = String(formData.get("display_name") ?? "").trim();
 
-  if (!USERNAME_RE.test(username)) {
-    return { error: "Username must be 3–24 characters: lowercase letters, numbers or _." };
-  }
+  const usernameError = validateUsername(username);
+  if (usernameError) return { error: usernameError };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
 
   const supabase = await createClient();

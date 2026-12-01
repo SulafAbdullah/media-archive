@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { MediaGrid, MediaGridSkeleton } from "@/components/MediaGrid";
-import { requireUser } from "@/lib/auth";
+import { ShareButton } from "@/components/ShareButton";
+import { getCurrentProfile, requireUser } from "@/lib/auth";
 import { MEDIA_TYPES, STATUS_LABELS, getMediaType } from "@/lib/media";
 import { recommend } from "@/lib/recommend";
 import { createClient } from "@/lib/supabase/server";
@@ -51,9 +52,10 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
   if (q) query = query.or(`title.ilike.%${q}%,creator.ilike.%${q}%`);
   query = query.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("created_at", { ascending: false });
 
-  const [{ data: items, error }, { data: allTypes }] = await Promise.all([
+  const [{ data: items, error }, { data: allTypes }, profile] = await Promise.all([
     query,
     supabase.from("media_items").select("type").eq("user_id", user.id),
+    getCurrentProfile(),
   ]);
 
   const counts = new Map<string, number>();
@@ -63,20 +65,20 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-4xl text-accent-ink">{type ? type.label : "My archive"}</h1>
-          <p className="text-muted">
-            {total} item{total === 1 ? "" : "s"} in your archive
-          </p>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="truncate font-display text-3xl text-accent-ink sm:text-4xl">{type ? type.label : "My archive"}</h1>
+        <div className="flex shrink-0 gap-2">
+          {profile && <ShareButton username={profile.username} compact />}
+          {/* The one "add" entry point in the app */}
+          <Link href={`/media/new${type ? `?type=${type.value}` : ""}`} className="btn-primary" aria-label="Add media">
+            <Icon name="add" />
+            <span className="hidden sm:inline">Add</span>
+          </Link>
         </div>
-        <Link href={`/media/new${type ? `?type=${type.value}` : ""}`} className="btn-primary">
-          <Icon name="add" /> Add {type ? type.singular.toLowerCase() : "media"}
-        </Link>
       </div>
 
       {/* Type tabs */}
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         <TypeTab href="/dashboard" active={!type} label="All" count={total} />
         {MEDIA_TYPES.map((t) => (
           <TypeTab
@@ -91,20 +93,20 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
       </div>
 
       {/* Search / filter (plain GET form — works without JavaScript) */}
-      <form className="mb-6 flex flex-wrap gap-2" role="search">
+      <form className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="search">
         {type && <input type="hidden" name="type" value={type.value} />}
-        <label className="relative min-w-48 flex-1">
+        <label className="relative col-span-2 sm:min-w-48 sm:flex-1">
           <span className="sr-only">Search</span>
           <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input name="q" defaultValue={q} placeholder="Search title or creator…" className="field pl-10" />
         </label>
-        <select name="status" defaultValue={status ?? ""} className="field w-auto" aria-label="Status">
+        <select name="status" defaultValue={status ?? ""} className="field sm:w-auto" aria-label="Status">
           <option value="">Any status</option>
           {MEDIA_STATUS_VALUES.map((s) => (
             <option key={s} value={s}>{STATUS_LABELS[s]}</option>
           ))}
         </select>
-        <select name="sort" defaultValue={sortKey} className="field w-auto" aria-label="Sort">
+        <select name="sort" defaultValue={sortKey} className="field sm:w-auto" aria-label="Sort">
           {Object.entries(SORTS).map(([key, s]) => (
             <option key={key} value={key}>{s.label}</option>
           ))}
@@ -121,18 +123,8 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
         <MediaGrid
           items={(items ?? []) as MediaItem[]}
           editable
-          empty={
-            filtered ? (
-              "No matches. Try a different search."
-            ) : (
-              <span>
-                Nothing here yet.{" "}
-                <Link href={`/media/new${type ? `?type=${type.value}` : ""}`} className="font-medium text-accent-ink hover:underline">
-                  Add your first {type ? type.singular.toLowerCase() : "item"}
-                </Link>
-              </span>
-            )
-          }
+          showType={!type}
+          empty={filtered ? "No matches. Try a different search." : "Nothing here yet. Use the + button to add something."}
         />
       )}
 
@@ -192,7 +184,7 @@ async function Recommendations({ userId, type, history }: { userId: string; type
               {item.creator && <p className="text-sm text-muted">{item.creator}</p>}
               <p className="mt-1 text-xs text-muted">
                 {score}% match{username && (
-                  <> · from <Link href={`/u/${username}`} className="hover:underline">@{username}</Link></>
+                  <> · from <Link href={`/${username}`} className="hover:underline">@{username}</Link></>
                 )}
               </p>
             </li>

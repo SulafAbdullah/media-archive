@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Add media" };
 export default function NewMediaPage({ searchParams }: PageProps<"/media/new">) {
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-6 font-display text-4xl text-accent-ink">Add to your archive</h1>
+      <h1 className="mb-6 font-display text-3xl text-accent-ink sm:text-4xl">Add to your archive</h1>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-2" />}>
         <NewMedia searchParams={searchParams} />
       </Suspense>

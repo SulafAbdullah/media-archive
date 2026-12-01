@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Old profile URLs (/u/name) now live at /name, GitHub-style.
+  async redirects() {
+    return [{ source: "/u/:username", destination: "/:username", permanent: true }];
+  },
   images: {
     // Cover images uploaded to Supabase Storage
     remotePatterns: [

@@ -33,14 +33,14 @@ export function MediaForm({ item, defaultType = "book" }: Props) {
   }
 
   return (
-    <form onSubmit={submitWithoutReset(formAction)} className="grid gap-6 lg:grid-cols-[220px_1fr]">
+    <form onSubmit={submitWithoutReset(formAction)} className="grid gap-6 md:grid-cols-[200px_1fr] lg:grid-cols-[220px_1fr]">
       {item && <input type="hidden" name="id" value={item.id} />}
 
       {/* Cover */}
       <div>
         <span className="label">Cover</span>
         <label
-          className={`relative grid ${config?.aspect ?? "aspect-[2/3]"} w-full max-w-[220px] cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted transition hover:border-accent`}
+          className={`relative grid ${config?.aspect ?? "aspect-[2/3]"} w-full max-w-[160px] cursor-pointer md:max-w-[220px] place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted transition hover:border-accent`}
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- local blob preview
@@ -141,7 +141,7 @@ export function MediaForm({ item, defaultType = "book" }: Props) {
         <FormMessage state={state} />
 
         <div className="flex gap-2">
-          <button type="submit" disabled={pending || Boolean(fileError)} className="btn-primary">
+          <button type="submit" disabled={pending || Boolean(fileError)} className="btn-primary w-full sm:w-auto">
             <Icon name={pending ? "progress_activity" : "save"} className={pending ? "animate-spin" : ""} />
             {pending ? "Saving…" : item ? "Save changes" : "Add to archive"}
           </button>

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 font-display text-4xl text-accent-ink">Settings</h1>
+      <h1 className="mb-6 font-display text-3xl text-accent-ink sm:text-4xl">Settings</h1>
       <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-surface-2" />}>
         <Settings />
       </Suspense>
@@ -40,8 +40,8 @@ async function Settings() {
         <p className="text-muted">Signed in as {user.email}</p>
         <p className="mt-2">
           Public page:{" "}
-          <Link href={`/u/${profile.username}`} className="font-medium text-accent-ink hover:underline">
-            /u/{profile.username}
+          <Link href={`/${profile.username}`} className="font-medium text-accent-ink hover:underline">
+            /{profile.username}
           </Link>
         </p>
       </section>

@@ -8,11 +8,11 @@ type Props = {
   item: MediaItem;
   /** Show the edit button (owner view). */
   editable?: boolean;
-  /** Show "by @username" (public feeds). */
-  owner?: string;
+  /** Show the type badge (only useful in mixed "All" lists). */
+  showType?: boolean;
 };
 
-export function MediaCard({ item, editable, owner }: Props) {
+export function MediaCard({ item, editable, showType }: Props) {
   const type = getMediaType(item.type);
 
   return (
@@ -33,7 +33,7 @@ export function MediaCard({ item, editable, owner }: Props) {
         )}
 
         <div className="absolute left-2 top-2 flex gap-1">
-          <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{type?.singular}</span>
+          {showType && <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{type?.singular}</span>}
           {!item.is_public && (
             <span className="grid place-items-center rounded-full bg-black/60 px-1.5 py-0.5 text-white" title="Private">
               <Icon name="lock" className="text-sm!" />
@@ -52,8 +52,8 @@ export function MediaCard({ item, editable, owner }: Props) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 font-semibold leading-snug" dir="auto">
+      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base" dir="auto">
           {item.link ? (
             <a href={item.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
               {item.title}
@@ -63,7 +63,7 @@ export function MediaCard({ item, editable, owner }: Props) {
             item.title
           )}
         </h3>
-        {item.creator && <p className="truncate text-sm text-muted">{item.creator}</p>}
+        {item.creator && <p className="truncate text-xs text-muted sm:text-sm">{item.creator}</p>}
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-muted">
           {item.rating ? (
@@ -74,11 +74,6 @@ export function MediaCard({ item, editable, owner }: Props) {
           ) : null}
           {item.status !== "done" && (
             <span className="rounded-full bg-surface-2 px-2 py-0.5">{STATUS_LABELS[item.status]}</span>
-          )}
-          {owner && (
-            <Link href={`/u/${owner}`} className="hover:text-ink hover:underline">
-              @{owner}
-            </Link>
           )}
         </div>
       </div>

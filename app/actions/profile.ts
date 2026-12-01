@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { validateUsername } from "@/lib/usernames";
 
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -11,9 +12,8 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const displayName = String(formData.get("display_name") ?? "").trim().slice(0, 60);
   const bio = String(formData.get("bio") ?? "").trim().slice(0, 280);
 
-  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-    return { error: "Username must be 3–24 characters: lowercase letters, numbers or _." };
-  }
+  const usernameError = validateUsername(username);
+  if (usernameError) return { error: usernameError };
 
   const supabase = await createClient();
   const { error } = await supabase

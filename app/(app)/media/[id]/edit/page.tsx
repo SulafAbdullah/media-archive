@@ -41,7 +41,7 @@ async function EditMedia({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-4xl text-accent-ink" dir="auto">Edit “{item.title}”</h1>
+        <h1 className="min-w-0 break-words font-display text-3xl text-accent-ink sm:text-4xl" dir="auto">Edit “{item.title}”</h1>
         <form action={deleteMedia}>
           <input type="hidden" name="id" value={item.id} />
           <DeleteButton title={item.title} />

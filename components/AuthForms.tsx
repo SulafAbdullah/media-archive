@@ -19,8 +19,18 @@ export function LoginForm() {
     <form onSubmit={submitWithoutReset(formAction)} className="grid gap-4">
       <input type="hidden" name="next" value={params.get("next") ?? "/dashboard"} />
       <div>
-        <label htmlFor="email" className="label">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="field" />
+        <label htmlFor="identifier" className="label">Username or email</label>
+        <input
+          id="identifier"
+          name="identifier"
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          className="field"
+        />
       </div>
       <div>
         <label htmlFor="password" className="label">Password</label>
@@ -65,7 +75,7 @@ export function SignupForm() {
           autoComplete="username"
           className="field"
         />
-        <p className="mt-1 text-xs text-muted">Your public page will be /u/username</p>
+        <p className="mt-1 text-xs text-muted">Your shareable page will be yoursite/username</p>
       </div>
       <div>
         <label htmlFor="display_name" className="label">Display name</label>
