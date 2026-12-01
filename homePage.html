@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What I Did This Summer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Indie_Flower&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #F8EF96;
+            font-family: 'Indie Flower', cursive;
+            color: #FF6E43;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark {
+            background-color: #333;
+            color: #FF6E43;
+        }
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-top: 5%;
+            padding: 20px 0;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        .wrapper {
+            background-color: #9BD0FF;
+            width: 20%;
+            min-width: 210px;
+            height: auto;
+            border-radius: 10%;
+            text-align: center;
+            padding: 10px;
+            transition: background-color 0.3s;
+        }
+        .dark .wrapper {
+            background-color: #555;
+        }
+        .books {
+            border-radius: 10%;
+            margin: 5% auto;
+            display: block;
+        }
+        .rbtn {
+            background-color: #FF6E43;
+            font-size: 20px;
+            font-family: 'Indie Flower', cursive;
+            color: gainsboro;
+            border: none;
+            border-radius: 2px;
+            width: 170px;
+            height: 30px;
+            margin: 10px auto;
+            display: block;
+            cursor: pointer;
+            padding: 5px 10px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .rbtn:hover {
+            background-color: #0B3A92;
+            border: 1px solid #210808;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #FF6E43;
+        }
+        #theme-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color: #FF6E43;
+            color: gainsboro;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #theme-toggle:hover {
+            background-color: #0B3A92;
+        }
+        #add-hobby {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #FF6E43;
+            color: gainsboro;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            font-family: 'Indie Flower', cursive;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            line-height: 40px;
+        }
+        #add-hobby:hover {
+            background-color: #0B3A92;
+        }
+        #file-input {
+            display: none;
+        }
+        #search-bar {
+            display: block;
+            width: 50%;
+            max-width: 300px;
+            margin: 20px auto;
+            padding: 10px;
+            font-size: 18px;
+            font-family: 'Indie Flower', cursive;
+            background-color: #fcf5b2;
+            color: #FF6E43;
+            border: 2px solid #FF6E43;
+            border-radius: 20px;
+            outline: none;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        #search-bar::placeholder {
+            color: #FF6E43;
+            opacity: 0.7;
+        }
+        #search-bar:focus {
+            border-color: #0B3A92;
+            background-color: #fff;
+        }
+        .dark #search-bar {
+            background-color: #555;
+            color: #FF6E43;
+            border-color: #FF6E43;
+        }
+        .dark #search-bar:focus {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle">☀️</button>
+    <h1>What I Did This Summer</h1>
+    <input type="text" id="search-bar" placeholder="Search hobbies...">
+    <button id="add-hobby">+</button>
+    <input type="file" id="file-input" accept="image/*">
+    <div class="container">
+        <section class="wrapper">
+            <img src="bookz.jpg" height="200" width="170" alt="Stack of books I read this summer" class="books"/>
+            <a href="books.html" class="rbtn">Books</a>
+        </section>
+
+        <section class="wrapper">
+            <img src="netflix.jpg" height="200" width="170" alt="Netflix logo for TV shows and movies" class="books"/>
+            <a href="TV_Movies.html" class="rbtn">TV Shows & Movies</a>
+        </section>
+
+        <section class="wrapper">
+            <img src="proggraming.jpg" height="200" width="170" alt="Programming tools for web projects" class="books"/>
+            <a href="webProjects.html" class="rbtn">Web Projects</a>
+        </section>
+
+        <section class="wrapper">
+            <img src="eidting.jpg" height="200" width="170" alt="Video editing software screenshot" class="books"/>
+            <a href="videos.html" class="rbtn">Videos</a>
+        </section>
+
+        <section class="wrapper">
+            <img src="music.jpg" height="200" width="170" alt="Music playlist or instruments" class="books"/>
+            <a href="Songs.html" class="rbtn">Music</a>
+        </section>
+    </div>
+    <footer>
+        <p>Made by su - Summer 2024</p>
+        <p>Brought by Grook - spring 2025</p>
+        <a herf="https://x.com/imnotsul">X</a>
+        <a herf="https://instagram.com/imsulaf">IG</a>
+
+    </footer>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById("theme-toggle");
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark");
+            themeToggle.textContent = document.body.classList.contains("dark") ? "🌙" : "☀️";
+        });
+
+        // Add new hobby functionality
+        const addHobbyBtn = document.getElementById("add-hobby");
+        const fileInput = document.getElementById("file-input");
+        const container = document.querySelector(".container");
+
+        addHobbyBtn.addEventListener("click", () => {
+            const hobbyName = prompt("Enter the name of your new hobby:");
+            if (!hobbyName) return;
+            fileInput.click();
+        });
+
+        fileInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const newHobby = document.createElement("section");
+            newHobby.className = "wrapper";
+
+            const img = document.createElement("img");
+            img.className = "books";
+            img.height = 200;
+            img.width = 170;
+            img.alt = `${hobbyName} hobby`;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                img.src = event.target.result;
+                newHobby.appendChild(img);
+
+                const link = document.createElement("a");
+                link.className = "rbtn";
+                link.href = "#";
+                link.textContent = hobbyName;
+                newHobby.appendChild(link);
+
+                container.appendChild(newHobby);
+            };
+            reader.readAsDataURL(file);
+
+            fileInput.value = "";
+        });
+
+        // Search bar functionality
+        const searchBar = document.getElementById("search-bar");
+        searchBar.addEventListener("input", (e) => {
+            const searchValue = e.target.value.toLowerCase();
+            const wrappers = document.querySelectorAll(".wrapper");
+            wrappers.forEach(wrapper => {
+                const hobbyName = wrapper.querySelector(".rbtn").textContent.toLowerCase();
+                wrapper.style.display = hobbyName.includes(searchValue) ? "" : "none";
+            });
+        });
+    </script>
+</body>
+</html>

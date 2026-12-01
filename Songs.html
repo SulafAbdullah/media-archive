@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music</title>
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet">
+    <style>
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+        }
+        .left-sction {
+            display: flex;
+            align-items: center;
+        }
+        .left-sction i {
+            height: 50px;
+            width: 50px;
+            color: white;
+            margin-bottom: -5%;
+            padding: 5px;
+        }
+        .right-section {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            justify-content: space-between;
+        }
+        .right-section i {
+            height: 44px;
+            width: 44px;
+            margin-bottom: -5%;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .content {
+            height: 100vh;
+            display: flex;
+            background-color: #f7eaef;
+        }
+        aside {
+            height: 100%;
+            width: 180px;
+            background-color: #dacfd3;
+            order: -1; /* Explicitly left */
+            overflow-y: auto;
+        }
+        .nav {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            margin: 15px 0;
+            padding-right: 15px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 10px;
+            color: #8599a7;
+            text-decoration: none;
+        }
+        .nav-link span {
+            margin-left: 24px;
+            font-size: 20px;
+            line-height: 2;
+            font-weight: 400;
+            color: #8599a7;
+        }
+        .nav-link:hover {
+            background-color: #073054;
+            color: white;
+        }
+        .active {
+            background-color: #FF6E43;
+            color: white;
+        }
+        #active-span {
+            color: white;
+            font-weight: 500;
+        }
+        hr {
+            height: 1px;
+            background-color: #073054;
+            border: none;
+            opacity: 50%;
+        }
+        main {
+            width: 100%;
+            height: 100vh;
+            padding: 35px 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            overflow-y: auto;
+            max-height: calc(100% - 50px);
+            position: relative;
+        }
+        .Song_container {
+            width: 220px;
+            margin-bottom: 2px;
+            padding: 2px;
+            max-height: calc(100% - 50px);
+        }
+        img {
+            height: 220px;
+            width: 220px;
+            margin-bottom: 1px;
+            border-radius: 2%;
+        }
+        .Song_name {
+            font-family: cursive;
+            font-size: 20px;
+        }
+        .Song_info {
+            display: inline-flex;
+            flex-direction: column;
+        }
+        p {
+            display: flex;
+            cursor: text;
+        }
+        p.type {
+            font-size: 15px;
+            color: #6A6A6A;
+        }
+        p.artist {
+            font-size: 16px;
+            color: #4D4D4D;
+            margin-bottom: 10px; /* Adjusted from 100px */
+        }
+        #recommend-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #c4135d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #recommend-btn:hover {
+            background-color: #073054;
+        }
+        #recommendations {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background-color: #dacfd3;
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            display: none;
+        }
+    </style>
+</head>
+<body style="background-color: #fc84ba;">
+    <header>
+        <div class="left-sction">
+            <i class="material-icons">music_note</i>
+            <h1 style="color: #c4135d; font-size: 40px; font-family: cursive; margin-top: 6%; margin-right: 10%; width: 50%;">Music</h1>
+        </div>
+        <div class="right-section">
+            <i class="material-icons">menu</i>
+        </div>
+    </header>
+
+    <div class="content">
+        <aside>
+            <nav>
+                <a href="homePage.html" class="nav-link">
+                    <i class="material-icons">home</i>
+                    <span>Home</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="books.html" class="nav-link">
+                    <i class="material-icons">book</i>
+                    <span>Books</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="TV_Movies.html" class="nav-link">
+                    <i class="material-icons">movie</i>
+                    <span>TV Shows/Movies</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="webProjects.html" class="nav-link">
+                    <i class="material-icons">computer</i>
+                    <span>Web Projects</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="videos.html" class="nav-link">
+                    <i class="material-icons">play_circle</i>
+                    <span>Videos</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="Songs.html" class="nav-link active">
+                    <i class="material-icons">music_note</i>
+                    <span id="active-span">Music</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="#" class="nav-link">
+                    <i class="material-icons">error</i>
+                    <span>About</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="SOU.jpg">
+                    <div class="Song_name">
+                        <p>The Secret Of Us</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">Gracie Abrams</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="empath.jpg">
+                    <div class="Song_name">
+                        <p>empathogon</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">Willow</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="chopell.jpg">
+                    <div class="Song_name">
+                        <p>The Rise and Fall of a Midwest Princess</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">Chappell Roan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="hmhas.jpg">
+                    <div class="Song_name">
+                        <p>HIT ME HARD AND SOFT</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">Billie Eilish</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="deira.jpg">
+                    <div class="Song_name">
+                        <p>Deira</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">Saint Levant</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="isota.jpg">
+                    <div class="Song_name">
+                        <p>In Search Of The Antidote</p>
+                        <div class="Song_info">
+                            <p class="type">Album</p>
+                            <p class="Artist">FLETCHER</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="nnm.jpg">
+                    <div class="Song_name">
+                        <p>NEVER NEED ME</p>
+                        <div class="Song_info">
+                            <p class="type">Song</p>
+                            <p class="Artist">Rachel Chinouriri</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="glb.jpg">
+                    <div class="Song_name">
+                        <p>GOOD LUCK, BABE!</p>
+                        <div class="Song_info">
+                            <p class="type">Song</p>
+                            <p class="Artist">Chappell Roan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="invisible.jpg">
+                    <div class="Song_name">
+                        <p>invisible</p>
+                        <div class="Song_info">
+                            <p class="type">Song</p>
+                            <p class="Artist">SULAF</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="cover.jpg">
+                    <div class="Song_name">
+                        <p>CHUNKS</p>
+                        <div class="Song_info">
+                            <p class="type">Song</p>
+                            <p class="Artist">SULAF</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="Song_container">
+                <div class="Song_cover">
+                    <img src="cover.jpg">
+                    <div class="Song_name">
+                        <p>If you want my honesty</p>
+                        <div class="Song_info">
+                            <p class="type">Song</p>
+                            <p class="Artist">SULAF</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="recommend-btn">Recommend Music</button>
+            <div id="recommendations"></div>
+        </main>
+    </div>
+
+    <script>
+        let musicHistory = [
+            { name: "The Secret Of Us", artist: "Gracie Abrams", type: "Album" },
+            { name: "empathogon", artist: "Willow", type: "Album" },
+            { name: "The Rise and Fall of a Midwest Princess", artist: "Chappell Roan", type: "Album" },
+            { name: "HIT ME HARD AND SOFT", artist: "Billie Eilish", type: "Album" },
+            { name: "Deira", artist: "Saint Levant", type: "Album" },
+            { name: "In Search Of The Antidote", artist: "FLETCHER", type: "Album" },
+            { name: "NEVER NEED ME", artist: "Rachel Chinouriri", type: "Song" },
+            { name: "GOOD LUCK, BABE!", artist: "Chappell Roan", type: "Song" },
+            { name: "invisible", artist: "SULAF", type: "Song" },
+            { name: "CHUNKS", artist: "SULAF", type: "Song" },
+            { name: "If you want my honesty", artist: "SULAF", type: "Song" }
+        ];
+
+        const musicDatabase = [
+            { name: "Risk", artist: "Gracie Abrams", type: "Song" },
+            { name: "Sympathy is a knife", artist: "Charli XCX", type: "Song" },
+            { name: "Pink Pony Club", artist: "Chappell Roan", type: "Song" },
+            { name: "LUNCH", artist: "Billie Eilish", type: "Song" },
+            { name: "Very Few Friends", artist: "Saint Levant", type: "Song" }
+        ];
+
+        const recommendBtn = document.getElementById("recommend-btn");
+        const recommendationsDiv = document.getElementById("recommendations");
+
+        function vectorizeText(text) {
+            const words = text.toLowerCase().split(" ");
+            const vector = {};
+            words.forEach(word => vector[word] = (vector[word] || 0) + 1);
+            return vector;
+        }
+
+        function cosineSimilarity(vecA, vecB) {
+            let dotProduct = 0;
+            let normA = 0;
+            let normB = 0;
+            for (let key in vecA) {
+                dotProduct += (vecA[key] || 0) * (vecB[key] || 0);
+                normA += (vecA[key] || 0) ** 2;
+            }
+            for (let key in vecB) {
+                normB += (vecB[key] || 0) ** 2;
+            }
+            return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB)) || 0;
+        }
+
+        recommendBtn.addEventListener("click", () => {
+            const historyText = musicHistory.map(item => `${item.name} ${item.artist}`).join(" ");
+            const historyVector = vectorizeText(historyText);
+
+            const similarities = musicDatabase.map(item => {
+                const itemText = `${item.name} ${item.artist}`;
+                const itemVector = vectorizeText(itemText);
+                const similarity = cosineSimilarity(historyVector, itemVector);
+                return {
+                    item: item,
+                    similarity: Math.round(similarity * 100)
+                };
+            });
+
+            similarities.sort((a, b) => b.similarity - a.similarity);
+            const topRecommendations = similarities.slice(0, 3);
+
+            recommendationsDiv.innerHTML = "<h3>Recommended Music:</h3>" + 
+                topRecommendations.map(r => `<p>${r.item.name} by ${r.item.artist} (${r.similarity}% match)</p>`).join("");
+            recommendationsDiv.style.display = "block";
+        });
+    </script>
+</body>
+</html>

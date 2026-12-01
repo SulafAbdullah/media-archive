@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Two+Tone|Material+Icons+Round|Material+Icons+Sharp" rel="stylesheet">
+    <!--<link rel="stylesheet" href="style.css">--> 
+    <title>videos</title>
+
+    <style>
+    
+    header{
+        display: flex;
+        justify-content:space-between;
+        align-items: center;
+        height: 56px;
+        padding: 0 16px;
+    }
+
+    .left-sction{
+        display: flex;
+        align-items: center;
+    }
+    .left-sction i{
+        height: 44px;
+        width: 44px;
+        color: #FC002A;
+    }
+    
+    .right-section{
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        justify-content: space-between;
+    }
+
+    
+    .right-section i{
+        height: 44px;
+        width: 44px;
+        margin-bottom: -5%;
+        padding: 5px;
+        cursor: pointer;
+    }
+
+
+
+.content{
+    height:100vh;
+    display: flex;
+    background-color:#e0ecff ;
+}
+aside{
+    height: 100%;
+    width: 180px;
+    background-color: #dbe5f5;
+    overflow-y: auto;
+}
+
+.nav{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin: 15px 0;
+    padding-right: 15px;
+}
+
+.nav-link{
+display: flex;
+align-items: center;
+padding: 16px 10px;
+color:  #8599a7;
+text-decoration: none;
+}
+
+.nav-link span{
+    margin-left: 24px;
+    font-size: 20px;
+    line-height: 2;
+    font-weight: 400;
+    color:#8599a7;
+}
+.nav-link:hover{
+    background-color: #073054;
+    color: white;
+}
+.active{
+    background-color:#FF6E43 ;
+    color: white;
+}
+#active-span{
+    color: white;
+    font-weight: 500;
+}
+hr{
+    height:1px;
+    background-color: #073054;
+    border: none;
+    opacity:50% ;
+}
+main{
+width: 100%;;
+height: 100vh;
+padding: 35px 20px;
+border-top: 1px solid #ddd;
+
+
+
+}
+.videos-container{
+    display: flex;
+    flex-direction:row;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    max-height: calc(100% - 50px);
+    overflow-y:auto;
+}
+
+.video{
+    width: 260px;
+    margin-bottom: 40px;
+}
+
+img{
+    height: 160px;
+    width: 260px;
+    margin-bottom: 1px;
+    border-radius: 2%;
+}
+.video-title{
+    display: flex;
+    cursor: pointer;
+    
+}
+
+a {
+font-size: 17px;
+text-decoration:none;
+text-align:left;
+color: #073054;
+font-family: 'cursive';
+max-width: 260;
+overflow: hidden;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+}
+
+
+    </style>
+</head>
+
+
+<body style="background-color: #9BD0FF ;">
+    <header>
+    <div class="left-sction" >
+        <i class="Material-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"  fill="#e8eaed" ><path d="m380-300 280-180-280-180v360ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></i>
+        
+        <h1 style="color: #073054;font-size:40px;font-family:cursive;margin-top:6%; margin-left:2%;" >videos</h1>
+
+    </div>
+
+    
+
+    <div class="right-section">
+    <i class="material-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"  fill="#e8eaed"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg></i>
+        
+    
+
+    </div>
+</header>
+
+<div class="content">
+   
+<main>
+    <div class="videos-container">
+        
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="ED.jpg" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/TO4II7tOrc8?si=GMPG7wJXIjrtJz8C">
+                    <h3>Engineers Diary: Episode 1</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+            <div class="video">
+                <div class="thumbnail">
+                    <img src="thumbnail.PNG" >
+                </div>
+                <div class="video-title">
+                    <a href="https://youtu.be/-WWUol9njGA?si=m7oKzOPBRQEjNkBG">
+                    <h3>Capcut VS Davinci resolve</h3>
+                </a>
+                </div>
+            </div>
+    
+    </div>
+</main>
+
+ <!--menu-->
+ <aside>
+    <nav>
+        <a href="homePage.html" class="nav-link ">
+            <i class="material-icons">home</i>
+            <span >Home</span>
+        </a>
+        <hr>
+    </nav>
+    <nav>
+        <a href="books.html" class="nav-link ">
+            <i class="material-icons">book</i>
+            <span >Books</span>
+        </a>
+    </nav>
+    <nav>
+        <a href="TV_Movies.html" class="nav-link ">
+            <i class="material-icons">movie</i>
+            <span >TV Shows/ Movies</span>
+        </a>
+    </nav>
+    <nav>
+        <a href="webProjects.html" class="nav-link ">
+            <i class="material-icons">computer</i>
+            <span >Web Projects</span>
+        </a>
+    </nav>
+    <nav>
+        <a href="videos.html" class="nav-link active">
+            <i class="material-icons">play_circle</i>
+            <span id="active-span">Videos</span>
+        </a>
+    </nav>
+    
+    <nav>
+        <a href="Songs.html" class="nav-link ">
+            <i class="material-icons">music_note</i>
+            <span >Music</span>
+        </a>
+        <hr>
+    </nav>
+    <nav>
+        <a href="" class="nav-link ">
+            <i class="material-icons">error</i>
+            <span >About</span>
+        </a>
+    </nav>
+</aside>
+
+</div>
+    
+
+</body>
+</html>

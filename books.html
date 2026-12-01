@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - Summer 2024</title>
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet">
+    <style>
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+        }
+        .left-section {
+            display: flex;
+            align-items: center;
+        }
+        .left-section i {
+            height: 50px;
+            width: 50px;
+            color: white;
+            margin-bottom: -5%;
+            padding: 5px;
+        }
+        .right-section {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            justify-content: space-between;
+        }
+        .right-section i {
+            height: 44px;
+            width: 44px;
+            margin-bottom: -5%;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .content {
+            height: 100vh;
+            display: flex;
+            background-color: #c7e6ce;
+        }
+        aside {
+            height: 100%;
+            width: 180px;
+            background-color: #d0dcd3;
+            order: -1;
+            overflow-y: auto;
+        }
+        .nav {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            margin: 15px 0;
+            padding-right: 15px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 10px;
+            color: #8599a7;
+            text-decoration: none;
+        }
+        .nav-link span {
+            margin-left: 24px;
+            font-size: 20px;
+            line-height: 2;
+            font-weight: 400;
+            color: #8599a7;
+        }
+        .nav-link:hover {
+            background-color: #073054;
+            color: white;
+        }
+        .active {
+            background-color: #FF6E43;
+            color: white;
+        }
+        #active-span {
+            color: white;
+            font-weight: 500;
+        }
+        hr {
+            height: 1px;
+            background-color: #073054;
+            border: none;
+            opacity: 50%;
+        }
+        main {
+            width: 100%;
+            height: 100vh;
+            padding: 35px 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            overflow-y: auto;
+            position: relative;
+        }
+        .book_container {
+            width: 220px;
+            margin-bottom: 2px;
+            max-height: calc(100% - 50px);
+            padding: 10px;
+        }
+        img {
+            height: 260px;
+            width: 180px;
+            margin-bottom: 1px;
+            border-radius: 2%;
+        }
+        .book_title {
+            font-family: cursive;
+            font-size: 20px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        p {
+            display: flex;
+            cursor: text;
+        }
+        p.author {
+            font-size: 15px;
+            color: #6A6A6A;
+        }
+        #add-book {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #FF6E43;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #add-book:hover {
+            background-color: #073054;
+        }
+        #recommend-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 70px;
+            background-color: #4D915B;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #recommend-btn:hover {
+            background-color: #073054;
+        }
+        #file-input {
+            display: none;
+        }
+        #recommendations {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background-color: #d0dcd3;
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            display: none;
+        }
+    </style>
+</head>
+<body style="background-color: #92d29e;">
+    <header>
+        <div class="left-section">
+            <i class="material-icons">book</i>
+            <h1 style="color: #4D915B; font-size: 40px; font-family: cursive; margin-top: 6%; margin-right: 10%; width: 50%;">Books</h1>
+        </div>
+        <div class="right-section">
+            <i class="material-icons">menu</i>
+        </div>
+    </header>
+
+    <div class="content">
+        <aside>
+            <nav>
+                <a href="homePage.html" class="nav-link">
+                    <i class="material-icons">home</i>
+                    <span>Home</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="books.html" class="nav-link active">
+                    <i class="material-icons">book</i>
+                    <span id="active-span">Books</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="TV_Movies.html" class="nav-link">
+                    <i class="material-icons">movie</i>
+                    <span>TV Shows/Movies</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="webProjects.html" class="nav-link">
+                    <i class="material-icons">computer</i>
+                    <span>Web Projects</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="videos.html" class="nav-link">
+                    <i class="material-icons">play_circle</i>
+                    <span>Videos</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="Songs.html" class="nav-link">
+                    <i class="material-icons">music_note</i>
+                    <span>Songs</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="#" class="nav-link">
+                    <i class="material-icons">error</i>
+                    <span>About</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main>
+            <div class="book_container">
+                <div class="book_poster">
+                    <img src="MidnightLibrary.JPG" alt="Midnight Library cover">
+                    <div class="book_title">
+                        <p>Midnight Library</p>
+                        <div class="book_info">
+                            <p class="author">Matt Haig</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="book_container">
+                <div class="book_poster">
+                    <img src="TATWD.JPG" alt="Turtles All The Way Down cover">
+                    <div class="book_title">
+                        <p>Turtles All The Way Down</p>
+                        <div class="book_info">
+                            <p class="author">John Green</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="book_container">
+                <div class="book_poster">
+                    <img src="sm.WEBP" alt="Scattered Minds cover">
+                    <div class="book_title">
+                        <p>Scattered Minds</p>
+                        <div class="book_info">
+                            <p class="author">Gabor Maté</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="book_container">
+                <div class="book_poster">
+                    <img src="bigMagic.jpg" alt="Big Magic cover">
+                    <div class="book_title">
+                        <p>Big Magic</p>
+                        <div class="book_info">
+                            <p class="author">Elizabeth Gilbert</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="book_container">
+                <div class="book_poster">
+                    <img src="zeza.JPG" alt="هيا نوقظ الشمس cover">
+                    <div class="book_title">
+                        <p>هيا نوقظ الشمس</p>
+                        <div class="book_info">
+                            <p class="author">José Mauro</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="recommend-btn">Recommend Books</button>
+            <button id="add-book">+</button>
+            <input type="file" id="file-input" accept="image/*">
+            <div id="recommendations"></div>
+        </main>
+    </div>
+
+    <script>
+        // Dynamic reading history
+        let readingHistory = [
+            { title: "Midnight Library", author: "Matt Haig" },
+            { title: "Turtles All The Way Down", author: "John Green" },
+            { title: "Scattered Minds", author: "Gabor Maté" },
+            { title: "Big Magic", author: "Elizabeth Gilbert" },
+            { title: "هيا نوقظ الشمس", author: "José Mauro" }
+        ];
+
+        // Sample book database
+        const bookDatabase = [
+            { title: "The Alchemist", author: "Paulo Coelho" },
+            { title: "Paper Towns", author: "John Green" },
+            { title: "Eat Pray Love", author: "Elizabeth Gilbert" },
+            { title: "The Body Keeps the Score", author: "Bessel van der Kolk" },
+            { title: "The Fault in Our Stars", author: "John Green" },
+            { title: "Man's Search for Meaning", author: "Viktor E. Frankl" },
+            { title: "The Night Circus", author: "Erin Morgenstern" }
+        ];
+
+        // Add Book Functionality (Simplified)
+        const addBookBtn = document.getElementById("add-book");
+        const fileInput = document.getElementById("file-input");
+        const main = document.querySelector("main");
+
+        addBookBtn.addEventListener("click", () => {
+            const bookTitle = prompt("Enter the book title:");
+            if (!bookTitle) return;
+
+            const authorName = prompt("Enter the author name:");
+            if (!authorName) return;
+
+            // Create new book element immediately with a placeholder
+            const newBook = document.createElement("div");
+            newBook.className = "book_container";
+
+            const bookPoster = document.createElement("div");
+            bookPoster.className = "book_poster";
+
+            const img = document.createElement("img");
+            img.height = 260;
+            img.width = 180;
+            img.style.borderRadius = "2%";
+            img.alt = `${bookTitle} cover`;
+            img.src = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="; // Transparent placeholder
+
+            const bookTitleDiv = document.createElement("div");
+            bookTitleDiv.className = "book_title";
+
+            const titleP = document.createElement("p");
+            titleP.textContent = bookTitle;
+
+            const bookInfo = document.createElement("div");
+            bookInfo.className = "book_info";
+
+            const authorP = document.createElement("p");
+            authorP.className = "author";
+            authorP.textContent = authorName;
+
+            bookPoster.appendChild(img);
+            bookTitleDiv.appendChild(titleP);
+            bookInfo.appendChild(authorP);
+            bookTitleDiv.appendChild(bookInfo);
+            newBook.appendChild(bookPoster);
+            main.insertBefore(newBook, document.getElementById("recommend-btn"));
+
+            // Handle file upload
+            fileInput.click();
+            fileInput.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        img.src = event.target.result;
+                        readingHistory.push({ title: bookTitle, author: authorName }); // Update history
+                    };
+                    reader.readAsDataURL(file);
+                }
+                fileInput.value = ""; // Reset input
+            }, { once: true }); // Ensure listener runs only once per click
+        });
+
+        // Recommendation System
+        const recommendBtn = document.getElementById("recommend-btn");
+        const recommendationsDiv = document.getElementById("recommendations");
+
+        function vectorizeText(text) {
+            const words = text.toLowerCase().split(" ");
+            const vector = {};
+            words.forEach(word => vector[word] = (vector[word] || 0) + 1);
+            return vector;
+        }
+
+        function cosineSimilarity(vecA, vecB) {
+            let dotProduct = 0;
+            let normA = 0;
+            let normB = 0;
+            for (let key in vecA) {
+                dotProduct += (vecA[key] || 0) * (vecB[key] || 0);
+                normA += (vecA[key] || 0) ** 2;
+            }
+            for (let key in vecB) {
+                normB += (vecB[key] || 0) ** 2;
+            }
+            return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB)) || 0;
+        }
+
+        recommendBtn.addEventListener("click", () => {
+            const historyText = readingHistory.map(book => `${book.title} ${book.author}`).join(" ");
+            const historyVector = vectorizeText(historyText);
+
+            const similarities = bookDatabase.map(book => {
+                const bookText = `${book.title} ${book.author}`;
+                const bookVector = vectorizeText(bookText);
+                const similarity = cosineSimilarity(historyVector, bookVector);
+                return {
+                    book: book,
+                    similarity: Math.round(similarity * 100)
+                };
+            });
+
+            similarities.sort((a, b) => b.similarity - a.similarity);
+            const topRecommendations = similarities.slice(0, 3);
+
+            recommendationsDiv.innerHTML = "<h3>Recommended Books:</h3>" + 
+                topRecommendations.map(r => `<p>${r.book.title} by ${r.book.author} (${r.similarity}% match)</p>`).join("");
+            recommendationsDiv.style.display = "block";
+        });
+    </script>
+</body>
+</html>

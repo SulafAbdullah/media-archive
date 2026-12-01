@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Shows & Movies</title>
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet">
+    <style>
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+            background-color: #FE9C74; /* Match body background to avoid overflow issues */
+        }
+        .left-sction {
+            display: flex;
+            align-items: center;
+        }
+        .left-sction i {
+            height: 50px;
+            width: 50px;
+            color: white;
+            padding: 5px;
+        }
+        .left-sction h1 {
+            color: #DF2900;
+            font-size: 40px;
+            font-family: cursive;
+            margin: 0; /* Remove default margins */
+            padding-right: 10px; /* Replace margin-right for spacing */
+            white-space: nowrap; /* Prevent header text wrapping */
+        }
+        .right-section {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .right-section i {
+            height: 44px;
+            width: 44px;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .content {
+            height: calc(100vh - 56px); /* Subtract header height */
+            display: flex;
+            background-color: #F7EDEA;
+        }
+        aside {
+            height: 100%;
+            width: 180px;
+            background-color: #DAD1CF;
+            order: -1;
+            overflow-y: auto;
+            flex-shrink: 0; /* Prevent sidebar from shrinking */
+        }
+        .nav {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            margin: 15px 0;
+            padding-right: 15px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 10px;
+            color: #8599a7;
+            text-decoration: none;
+        }
+        .nav-link span {
+            margin-left: 24px;
+            font-size: 20px;
+            line-height: 2;
+            font-weight: 400;
+            color: #8599a7;
+        }
+        .nav-link:hover {
+            background-color: #073054;
+            color: white;
+        }
+        .active {
+            background-color: #FF6E43;
+            color: white;
+        }
+        #active-span {
+            color: white;
+            font-weight: 500;
+        }
+        hr {
+            height: 1px;
+            background-color: #073054;
+            border: none;
+            opacity: 50%;
+        }
+        main {
+            flex: 1; /* Take remaining space after sidebar */
+            height: 100%;
+            padding: 35px 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            overflow-y: auto;
+            position: relative;
+        }
+        .movie_container {
+            width: 220px;
+            margin-bottom: 2px;
+            padding: 2px;
+            max-height: calc(100% - 50px);
+        }
+        img {
+            height: 260px;
+            width: 180px;
+            margin-bottom: 1px;
+            border-radius: 2%;
+        }
+        .movie_title {
+            font-family: cursive;
+            font-size: 20px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px; /* Match image width */
+        }
+        .movie_info {
+            display: inline-flex;
+            flex-direction: column;
+        }
+        p {
+            display: flex;
+            cursor: text;
+            margin: 0; /* Remove default paragraph margins */
+        }
+        p.type {
+            font-size: 15px;
+            color: #6A6A6A;
+        }
+        p.genra {
+            font-size: 16px;
+            color: #4D4D4D;
+            margin-bottom: 10px;
+        }
+        #recommend-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #DF2900;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #recommend-btn:hover {
+            background-color: #073054;
+        }
+        #recommendations {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background-color: #DAD1CF;
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            display: none;
+        }
+    </style>
+</head>
+<body style="background-color: #FE9C74;">
+    <header>
+        <div class="left-sction">
+            <i class="material-icons">movie</i>
+            <h1>TV Shows/Movies</h1>
+        </div>
+        <div class="right-section">
+            <i class="material-icons">menu</i>
+        </div>
+    </header>
+
+    <div class="content">
+        <aside>
+            <nav>
+                <a href="homePage.html" class="nav-link">
+                    <i class="material-icons">home</i>
+                    <span>Home</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="books.html" class="nav-link">
+                    <i class="material-icons">book</i>
+                    <span>Books</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="TV_Movies.html" class="nav-link active">
+                    <i class="material-icons">movie</i>
+                    <span id="active-span">TV Shows/Movies</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="webProjects.html" class="nav-link">
+                    <i class="material-icons">computer</i>
+                    <span>Web Projects</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="videos.html" class="nav-link">
+                    <i class="material-icons">play_circle</i>
+                    <span>Videos</span>
+                </a>
+            </nav>
+            <nav>
+                <a href="Songs.html" class="nav-link">
+                    <i class="material-icons">music_note</i>
+                    <span>Music</span>
+                </a>
+                <hr>
+            </nav>
+            <nav>
+                <a href="#" class="nav-link">
+                    <i class="material-icons">error</i>
+                    <span>About</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main>
+            <div class="movie_container">
+                <div class="movie_poster">
+                    <img src="DM.jpg">
+                    <div class="movie_title">
+                        <p>Dark Matter</p>
+                        <div class="movie_info">
+                            <p class="type">TV Series</p>
+                            <p class="genra">Drama Sci-Fi Thriller</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="movie_container">
+                <div class="movie_poster">
+                    <img src="DJ.jpg">
+                    <div class="movie_title">
+                        <p>Defending Jacob</p>
+                        <div class="movie_info">
+                            <p class="type">TV Mini Series</p>
+                            <p class="genra">Drama Crime Thriller</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="movie_container">
+                <div class="movie_poster">
+                    <img src="TFG.jpg">
+                    <div class="movie_title">
+                        <p>The Fall Guy</p>
+                        <div class="movie_info">
+                            <p class="type">Movie</p>
+                            <p class="genra">Action Comedy Drama</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="movie_container">
+                <div class="movie_poster">
+                    <img src="sharper.jpg">
+                    <div class="movie_title">
+                        <p>Sharper</p>
+                        <div class="movie_info">
+                            <p class="type">Movie</p>
+                            <p class="genra">Crime Drama Thriller</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="movie_container">
+                <div class="movie_poster">
+                    <img src="HBD.jpg">
+                    <div class="movie_title">
+                        <p>Home Before Dark</p>
+                        <div class="movie_info">
+                            <p class="type">TV Series</p>
+                            <p class="genra">Crime Drama Mystery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="recommend-btn">Recommend Shows/Movies</button>
+            <div id="recommendations"></div>
+        </main>
+    </div>
+
+    <script>
+        let movieHistory = [
+            { title: "Dark Matter", type: "TV Series", genre: "Drama Sci-Fi Thriller" },
+            { title: "Defending Jacob", type: "TV Mini Series", genre: "Drama Crime Thriller" },
+            { title: "The Fall Guy", type: "Movie", genre: "Action Comedy Drama" },
+            { title: "Sharper", type: "Movie", genre: "Drama Crime Thriller" },
+            { title: "Home Before Dark", type: "TV Series", genre: "Crime Drama Mystery" }
+        ];
+
+        const movieDatabase = [
+            { title: "Severance", type: "TV Series", genre: "Drama Sci-Fi Thriller" },
+            { title: "Your Honor", type: "TV Series", genre: "Drama Crime Thriller" },
+            { title: "Deadpool", type: "Movie", genre: "Action Comedy" },
+            { title: "Knives Out", type: "Movie", genre: "Crime Comedy Drama" },
+            { title: "The Undoing", type: "TV Series", genre: "Drama Mystery Thriller" }
+        ];
+
+        const recommendBtn = document.getElementById("recommend-btn");
+        const recommendationsDiv = document.getElementById("recommendations");
+
+        function vectorizeText(text) {
+            const words = text.toLowerCase().split(" ");
+            const vector = {};
+            words.forEach(word => vector[word] = (vector[word] || 0) + 1);
+            return vector;
+        }
+
+        function cosineSimilarity(vecA, vecB) {
+            let dotProduct = 0;
+            let normA = 0;
+            let normB = 0;
+            for (let key in vecA) {
+                dotProduct += (vecA[key] || 0) * (vecB[key] || 0);
+                normA += (vecA[key] || 0) ** 2;
+            }
+            for (let key in vecB) {
+                normB += (vecB[key] || 0) ** 2;
+            }
+            return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB)) || 0;
+        }
+
+        recommendBtn.addEventListener("click", () => {
+            const historyText = movieHistory.map(item => `${item.title} ${item.genre}`).join(" ");
+            const historyVector = vectorizeText(historyText);
+
+            const similarities = movieDatabase.map(item => {
+                const itemText = `${item.title} ${item.genre}`;
+                const itemVector = vectorizeText(itemText);
+                const similarity = cosineSimilarity(historyVector, itemVector);
+                return {
+                    item: item,
+                    similarity: Math.round(similarity * 100)
+                };
+            });
+
+            similarities.sort((a, b) => b.similarity - a.similarity);
+            const topRecommendations = similarities.slice(0, 3);
+
+            recommendationsDiv.innerHTML = "<h3>Recommended Shows/Movies:</h3>" + 
+                topRecommendations.map(r => `<p>${r.item.title} (${r.item.type}) - ${r.item.genre} (${r.similarity}% match)</p>`).join("");
+            recommendationsDiv.style.display = "block";
+        });
+    </script>
+</body>
+</html>
