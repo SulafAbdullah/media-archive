@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { addToList } from "@/app/actions/lists";
 import { Icon } from "@/components/Icon";
 import { getCurrentUser } from "@/lib/auth";
 import { COVER_ASPECT_CLASS, STATUS_LABELS } from "@/lib/media";
@@ -126,6 +127,8 @@ async function MediaDetail({ params }: { params: Params }) {
             </section>
           )}
 
+          {isOwner && <AddToList itemId={item.id} userId={item.user_id} username={owner?.username} />}
+
           <div className="mt-6 flex flex-wrap gap-2">
             {item.link && (
               <a href={item.link} target="_blank" rel="noopener noreferrer" className="btn-ghost">
@@ -141,5 +144,58 @@ async function MediaDetail({ params }: { params: Params }) {
         </div>
       </div>
     </article>
+  );
+}
+
+/** Owner only: which lists this item is in, plus a picker to add it to another one. */
+async function AddToList({ itemId, userId, username }: { itemId: string; userId: string; username?: string }) {
+  const supabase = await createClient();
+  const [{ data: lists }, { data: memberships }] = await Promise.all([
+    supabase.from("lists").select("id, title, slug").eq("user_id", userId).order("title", { ascending: true }),
+    supabase.from("list_items").select("list_id").eq("media_item_id", itemId),
+  ]);
+
+  const memberOf = new Set((memberships ?? []).map((m) => m.list_id as string));
+  const joined = (lists ?? []).filter((l) => memberOf.has(l.id));
+  const others = (lists ?? []).filter((l) => !memberOf.has(l.id));
+  if ((lists ?? []).length === 0) {
+    return (
+      <p className="mt-6 text-sm text-muted">
+        <Link href="/lists" className="text-accent-ink hover:underline">Create a list</Link> to group this with other items.
+      </p>
+    );
+  }
+
+  return (
+    <section className="mt-6">
+      <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Lists</h2>
+      {joined.length > 0 && (
+        <ul className="mb-2 flex flex-wrap gap-1.5">
+          {joined.map((l) => (
+            <li key={l.id}>
+              <Link
+                href={username ? `/${username}/lists/${l.slug}` : `/lists/${l.id}`}
+                className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-sm hover:underline"
+              >
+                <Icon name="collections_bookmark" className="text-base!" /> {l.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {others.length > 0 && (
+        <form action={addToList} className="flex max-w-sm gap-2">
+          <input type="hidden" name="media_item_id" value={itemId} />
+          <select name="list_id" className="field min-w-0 flex-1" aria-label="Add to list" required>
+            {others.map((l) => (
+              <option key={l.id} value={l.id}>{l.title}</option>
+            ))}
+          </select>
+          <button type="submit" className="btn-ghost shrink-0">
+            <Icon name="add" /> Add
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

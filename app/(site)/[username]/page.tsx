@@ -3,10 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
+import { ListGrid } from "@/components/ListCard";
+import { SwipeTabs } from "@/components/SwipeTabs";
 import { MediaGrid, MediaGridSkeleton } from "@/components/MediaGrid";
 import { ShareButton } from "@/components/ShareButton";
 import { getCurrentUser } from "@/lib/auth";
 import { getCategories } from "@/lib/categories";
+import { getLists, listPath } from "@/lib/lists";
 import { createClient } from "@/lib/supabase/server";
 import type { MediaItem, Profile } from "@/lib/types";
 
@@ -49,7 +52,7 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
   if (!profile) notFound();
 
   const supabase = await createClient();
-  const [{ data }, categories, viewer] = await Promise.all([
+  const [{ data }, categories, viewer, allLists] = await Promise.all([
     supabase
       .from("media_items")
       .select("*, category:categories(*)")
@@ -58,9 +61,14 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
       .order("created_at", { ascending: false }),
     getCategories(supabase, profile.id),
     getCurrentUser(),
+    getLists(supabase, profile.id),
   ]);
 
+  // Visitors only get public lists from RLS; the owner also sees their private ones (marked with a lock).
+  // Hide lists that would show up empty for this viewer.
+  const lists = allLists.filter((l) => l.count > 0 || viewer?.id === profile.id);
   const all = (data ?? []) as MediaItem[];
+  const showLists = query.view === "lists" && lists.length > 0;
   const type = categories.find((c) => c.slug === query.type);
   const items = type ? all.filter((i) => i.category_id === type.id) : all;
   // Tabs only for categories that have at least one public item.
@@ -73,6 +81,30 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
   const name = profile.display_name || profile.username;
   const base = `/${profile.username}`;
   const memberSince = new Date(profile.created_at).toLocaleDateString("en", { month: "long", year: "numeric" });
+
+  const archive = (
+    <>
+      <nav aria-label="Filter by type" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <FilterTab href={base} active={!type} label="All" count={all.length} />
+        {categories.filter((c) => counts.has(c.id)).map((c) => (
+          <FilterTab
+            key={c.id}
+            href={`${base}?type=${c.slug}`}
+            active={type?.id === c.id}
+            label={c.name}
+            icon={c.icon}
+            count={counts.get(c.id) ?? 0}
+          />
+        ))}
+      </nav>
+      <MediaGrid
+        items={items}
+        editable={isOwner}
+        showType={!type}
+        empty={isOwner ? "Nothing public yet. Items you mark public show up here." : `${name} hasn’t shared anything yet.`}
+      />
+    </>
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
@@ -111,28 +143,22 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
         </ul>
       </aside>
 
-      {/* Archive */}
+      {/* Archive, with Lists as a second swipeable tab (like X profiles) */}
       <section aria-label={`${name}'s archive`} className="min-w-0">
-        <nav aria-label="Filter by type" className="-mx-4 mb-5 flex gap-2 overflow-x-auto border-b border-line px-4 pb-3 sm:mx-0 sm:px-0">
-          <FilterTab href={base} active={!type} label="All" count={all.length} />
-          {categories.filter((c) => counts.has(c.id)).map((c) => (
-            <FilterTab
-              key={c.id}
-              href={`${base}?type=${c.slug}`}
-              active={type?.id === c.id}
-              label={c.name}
-              icon={c.icon}
-              count={counts.get(c.id) ?? 0}
-            />
-          ))}
-        </nav>
-
-        <MediaGrid
-          items={items}
-          editable={isOwner}
-          showType={!type}
-          empty={isOwner ? "Nothing public yet. Items you mark public show up here." : `${name} hasn’t shared anything yet.`}
-        />
+        {lists.length > 0 ? (
+          <SwipeTabs
+            label="Profile sections"
+            initial={showLists ? "lists" : "archive"}
+            tabs={[
+              { id: "archive", label: "Archive", count: all.length, content: archive },
+              { id: "lists", label: "Lists", count: lists.length, content: (
+                <ListGrid lists={lists} hrefFor={(l) => listPath(profile.username, l.slug)} />
+              ) },
+            ]}
+          />
+        ) : (
+          archive
+        )}
       </section>
     </div>
   );

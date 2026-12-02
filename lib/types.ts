@@ -54,3 +54,23 @@ export type FormState = {
   error?: string;
   message?: string;
 };
+
+export type List = {
+  id: string;
+  user_id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  is_public: boolean;
+  /** Custom cover; when null the card shows a collage of the first items. */
+  cover_url: string | null;
+  created_at: string;
+};
+
+export type ListItem = {
+  list_id: string;
+  media_item_id: string;
+  position: number;
+  /** Present when the query embeds it: select("*, item:media_items(*, category:categories(*))"). */
+  item?: MediaItem | null;
+};

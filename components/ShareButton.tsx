@@ -9,10 +9,16 @@ import { Icon } from "./Icon";
  */
 export function ShareButton({
   username,
+  path,
+  title,
   className = "btn-ghost",
   compact,
 }: {
   username: string;
+  /** Path to share instead of the profile, e.g. "/sam/lists/best-of-2026". */
+  path?: string;
+  /** Title for the native share sheet. */
+  title?: string;
   className?: string;
   /** Icon-only on phones. */
   compact?: boolean;
@@ -20,12 +26,12 @@ export function ShareButton({
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const url = `${window.location.origin}/${username}`;
+    const url = `${window.location.origin}${path ?? `/${username}`}`;
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
     if (isTouch && navigator.share) {
       try {
-        await navigator.share({ title: `@${username} · Media Archive`, url });
+        await navigator.share({ title: title ?? `@${username} · Media Archive`, url });
       } catch {
         // user closed the share sheet
       }
@@ -42,7 +48,7 @@ export function ShareButton({
   }
 
   return (
-    <button type="button" onClick={share} className={className} aria-label={compact ? "Share my archive" : undefined}>
+    <button type="button" onClick={share} className={className} aria-label={compact ? (path ? "Share list" : "Share my archive") : undefined}>
       <Icon name={copied ? "check" : "share"} />
       <span aria-live="polite" className={compact ? "hidden sm:inline" : undefined}>
         {copied ? "Link copied" : "Share"}

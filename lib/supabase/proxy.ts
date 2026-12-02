@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/media", "/settings"];
+const PROTECTED_PREFIXES = ["/dashboard", "/media", "/settings", "/lists"];
 const AUTH_PAGES = ["/login", "/signup"];
 
 /**

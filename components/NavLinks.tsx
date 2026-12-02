@@ -8,6 +8,7 @@ export type NavItem = { href: string; label: string; icon: string };
 
 function isActive(href: string, pathname: string) {
   if (href === "/dashboard") return pathname === "/dashboard" || pathname.startsWith("/media/");
+  if (href === "/lists") return pathname === "/lists" || pathname.startsWith("/lists/") || /^\/[^/]+\/lists\//.test(pathname);
   return pathname === href;
 }
 

@@ -3,7 +3,7 @@
  * These names would collide with app routes, so nobody can take them.
  */
 export const RESERVED_USERNAMES = new Set([
-  "about", "admin", "api", "app", "auth", "callback", "categories", "covers",
+  "about", "admin", "api", "app", "auth", "callback", "categories", "covers", "lists",
   "dashboard", "edit", "explore", "help", "login", "logout", "media", "new",
   "privacy", "profile", "settings", "signin", "signup", "terms", "u", "user", "users",
 ]);

@@ -2,15 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { removeCover, uploadCover } from "@/lib/covers";
 import { getCategories, slugify } from "@/lib/categories";
 import {
-  ALLOWED_COVER_TYPES,
   CATEGORY_PRESETS,
-  COVER_BUCKET,
   DEFAULT_CATEGORY_ICON,
   DEFAULT_CREATOR_LABEL,
   ICON_CHOICES,
-  MAX_COVER_BYTES,
 } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -75,30 +73,6 @@ function parseTags(raw: string | null) {
     .filter(Boolean)
     .map((t) => t.slice(0, 30));
   return [...new Set(tags)].slice(0, 10);
-}
-
-/** Path inside the covers bucket, if this URL points at one of our uploads. */
-function storagePathFromUrl(url: string | null) {
-  if (!url) return null;
-  const marker = `/storage/v1/object/public/${COVER_BUCKET}/`;
-  const index = url.indexOf(marker);
-  return index === -1 ? null : decodeURIComponent(url.slice(index + marker.length));
-}
-
-async function uploadCover(supabase: Supabase, userId: string, file: File) {
-  if (!ALLOWED_COVER_TYPES.includes(file.type)) {
-    throw new Error("Cover must be a JPG, PNG, WEBP or GIF image.");
-  }
-  if (file.size > MAX_COVER_BYTES) throw new Error("Cover image must be 5 MB or smaller.");
-
-  const ext = file.type.split("/")[1].replace("jpeg", "jpg");
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage
-    .from(COVER_BUCKET)
-    .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-  if (error) throw new Error(`Upload failed: ${error.message}`);
-
-  return supabase.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 export async function saveMedia(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -166,8 +140,7 @@ export async function saveMedia(_prev: FormState, formData: FormData): Promise<F
 
   // Clean up the old uploaded cover if it was replaced or removed.
   if (id && "cover_url" in values && values.cover_url !== previousCover) {
-    const oldPath = storagePathFromUrl(previousCover);
-    if (oldPath) await supabase.storage.from(COVER_BUCKET).remove([oldPath]);
+    await removeCover(supabase, previousCover);
   }
 
   redirect(`/dashboard?type=${categorySlug}`);
@@ -186,8 +159,7 @@ export async function deleteMedia(formData: FormData) {
     .select("cover_url")
     .maybeSingle();
 
-  const path = storagePathFromUrl(item?.cover_url ?? null);
-  if (path) await supabase.storage.from(COVER_BUCKET).remove([path]);
+  await removeCover(supabase, item?.cover_url ?? null);
 
   // The item's category may have just been removed (it was the last item in it).
   redirect("/dashboard");
