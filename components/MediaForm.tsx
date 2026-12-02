@@ -3,22 +3,74 @@
 import { useActionState, useState } from "react";
 import { submitWithoutReset } from "@/lib/forms";
 import { saveMedia } from "@/app/actions/media";
-import { MAX_COVER_BYTES, MEDIA_TYPES, STATUS_LABELS, getMediaType } from "@/lib/media";
-import { MEDIA_STATUS_VALUES, type FormState, type MediaItem, type MediaType } from "@/lib/types";
+import { slugify } from "@/lib/categories";
+import {
+  CATEGORY_PRESETS,
+  COVER_ASPECT_CLASS,
+  COVER_ASPECT_LABELS,
+  DEFAULT_CATEGORY_ICON,
+  DEFAULT_CREATOR_LABEL,
+  ICON_CHOICES,
+  MAX_COVER_BYTES,
+  STATUS_LABELS,
+} from "@/lib/media";
+import {
+  COVER_ASPECT_VALUES,
+  MEDIA_STATUS_VALUES,
+  type Category,
+  type CoverAspect,
+  type FormState,
+  type MediaItem,
+} from "@/lib/types";
 import { FormMessage } from "./FormMessage";
 import { Icon } from "./Icon";
 
 type Props = {
   item?: MediaItem;
-  defaultType?: MediaType;
+  /** The user's existing categories. */
+  categories: Category[];
+  /** Category name to preselect (e.g. when adding from a filtered archive). */
+  defaultCategory?: string;
 };
 
-export function MediaForm({ item, defaultType = "book" }: Props) {
+export function MediaForm({ item, categories, defaultCategory = "" }: Props) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(saveMedia, {});
-  const [type, setType] = useState<MediaType>(item?.type ?? defaultType);
+  const [category, setCategory] = useState(
+    categories.find((c) => c.id === item?.category_id)?.name ?? defaultCategory,
+  );
   const [preview, setPreview] = useState<string | null>(item?.cover_url ?? null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const config = getMediaType(type);
+
+  // Settings for a brand-new category (ignored by the server if it already exists).
+  const [newIcon, setNewIcon] = useState<string | null>(null);
+  const [newAspect, setNewAspect] = useState<CoverAspect | null>(null);
+  const [newLabel, setNewLabel] = useState<string | null>(null);
+
+  const slug = slugify(category);
+  const trimmed = category.trim();
+  const existing = trimmed
+    ? categories.find((c) => c.slug === slug || c.name.toLowerCase() === trimmed.toLowerCase())
+    : undefined;
+  const preset = CATEGORY_PRESETS.find((p) => p.slug === slug);
+  const isNew = Boolean(trimmed) && !existing;
+
+  const icon = existing?.icon ?? newIcon ?? preset?.icon ?? DEFAULT_CATEGORY_ICON;
+  const aspect = existing?.cover_aspect ?? newAspect ?? preset?.cover_aspect ?? "portrait";
+  const creatorLabel = existing?.creator_label ?? newLabel ?? preset?.creator_label ?? DEFAULT_CREATOR_LABEL;
+
+  // Quick picks: the user's categories, then starter ideas they don't have yet.
+  const suggestions = CATEGORY_PRESETS.filter((p) => !categories.some((c) => c.slug === p.slug));
+  const chips = [
+    ...categories.map((c) => ({ key: c.id, name: c.name, icon: c.icon })),
+    ...suggestions.map((p) => ({ key: p.slug, name: p.name, icon: p.icon })),
+  ];
+
+  function pick(name: string) {
+    setCategory(name);
+    setNewIcon(null);
+    setNewAspect(null);
+    setNewLabel(null);
+  }
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -40,7 +92,7 @@ export function MediaForm({ item, defaultType = "book" }: Props) {
       <div>
         <span className="label">Cover</span>
         <label
-          className={`relative grid ${config?.aspect ?? "aspect-[2/3]"} w-full max-w-[160px] cursor-pointer md:max-w-[220px] place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted transition hover:border-accent`}
+          className={`relative grid ${COVER_ASPECT_CLASS[aspect]} w-full max-w-[160px] cursor-pointer md:max-w-[220px] place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2 text-muted transition hover:border-accent`}
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- local blob preview
@@ -65,28 +117,94 @@ export function MediaForm({ item, defaultType = "book" }: Props) {
       {/* Details */}
       <div className="grid gap-4">
         <fieldset>
-          <legend className="label">Type</legend>
-          <div className="flex flex-wrap gap-2">
-            {MEDIA_TYPES.map((t) => (
-              <label
-                key={t.value}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
-                  type === t.value ? "border-accent bg-accent text-navy" : "border-line bg-surface hover:bg-surface-2"
-                }`}
-              >
+          <legend className="label">Category *</legend>
+          {chips.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {chips.map((c) => {
+                const active = c.name.toLowerCase() === trimmed.toLowerCase();
+                return (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onClick={() => pick(c.name)}
+                    aria-pressed={active}
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
+                      active ? "border-accent bg-accent text-navy" : "border-line bg-surface hover:bg-surface-2"
+                    }`}
+                  >
+                    <Icon name={c.icon} className="text-lg!" />
+                    {c.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <input
+            name="category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            required
+            maxLength={40}
+            placeholder="Pick one above, or type a new one (Podcasts, Games…)"
+            className="field"
+            dir="auto"
+            aria-label="Category"
+          />
+
+          {isNew && (
+            <div className="mt-3 grid gap-3 rounded-2xl border border-dashed border-line p-3 sm:grid-cols-2">
+              <p className="text-sm text-muted sm:col-span-2">
+                “{trimmed}” is new, so it will be created. It disappears again when its last item is removed.
+              </p>
+              <div>
+                <label htmlFor="category_aspect" className="label">Cover shape</label>
+                <select
+                  id="category_aspect"
+                  name="category_aspect"
+                  value={aspect}
+                  onChange={(e) => setNewAspect(e.target.value as CoverAspect)}
+                  className="field"
+                >
+                  {COVER_ASPECT_VALUES.map((a) => (
+                    <option key={a} value={a}>{COVER_ASPECT_LABELS[a]}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="category_creator_label" className="label">Creator is called</label>
                 <input
-                  type="radio"
-                  name="type"
-                  value={t.value}
-                  checked={type === t.value}
-                  onChange={() => setType(t.value)}
-                  className="sr-only"
+                  id="category_creator_label"
+                  name="category_creator_label"
+                  value={creatorLabel}
+                  onChange={(e) => setNewLabel(e.target.value)}
+                  maxLength={30}
+                  placeholder="Author, Artist, Developer…"
+                  className="field"
+                  dir="auto"
                 />
-                <Icon name={t.icon} className="text-lg!" />
-                {t.singular}
-              </label>
-            ))}
-          </div>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="label">Icon</span>
+                <input type="hidden" name="category_icon" value={icon} />
+                <div className="flex flex-wrap gap-1.5">
+                  {ICON_CHOICES.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setNewIcon(name)}
+                      aria-label={name.replace(/_/g, " ")}
+                      aria-pressed={icon === name}
+                      className={`grid size-9 place-items-center rounded-xl border transition ${
+                        icon === name ? "border-accent bg-accent text-navy" : "border-line bg-surface hover:bg-surface-2"
+                      }`}
+                    >
+                      <Icon name={name} className="text-xl!" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </fieldset>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -95,7 +213,7 @@ export function MediaForm({ item, defaultType = "book" }: Props) {
             <input id="title" name="title" required maxLength={200} defaultValue={item?.title} className="field" dir="auto" />
           </div>
           <div>
-            <label htmlFor="creator" className="label">{config?.creatorLabel ?? "Creator"}</label>
+            <label htmlFor="creator" className="label">{creatorLabel || DEFAULT_CREATOR_LABEL}</label>
             <input id="creator" name="creator" maxLength={200} defaultValue={item?.creator ?? ""} className="field" dir="auto" />
           </div>
           <div>

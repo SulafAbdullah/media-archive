@@ -2,11 +2,65 @@
 
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { ALLOWED_COVER_TYPES, COVER_BUCKET, MAX_COVER_BYTES } from "@/lib/media";
+import { getCategories, slugify } from "@/lib/categories";
+import {
+  ALLOWED_COVER_TYPES,
+  CATEGORY_PRESETS,
+  COVER_BUCKET,
+  DEFAULT_CATEGORY_ICON,
+  DEFAULT_CREATOR_LABEL,
+  ICON_CHOICES,
+  MAX_COVER_BYTES,
+} from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
-import { MEDIA_STATUS_VALUES, MEDIA_TYPE_VALUES, type FormState, type MediaStatus, type MediaType } from "@/lib/types";
+import {
+  CATEGORY_COLOR_VALUES,
+  COVER_ASPECT_VALUES,
+  MEDIA_STATUS_VALUES,
+  type CoverAspect,
+  type FormState,
+  type MediaStatus,
+} from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Finds the user's category for this name (case-insensitive), or creates it.
+ * New categories take their icon / cover shape / creator label from the form,
+ * or from a starter preset (Books, Movies...) when the name matches one.
+ */
+async function resolveCategory(supabase: Supabase, userId: string, name: string, formData: FormData) {
+  const slug = slugify(name);
+  const existing = await getCategories(supabase, userId);
+  const found = existing.find((c) => c.slug === slug || c.name.toLowerCase() === name.toLowerCase());
+  if (found) return found;
+
+  const preset = CATEGORY_PRESETS.find((p) => p.slug === slug);
+  const icon = text(formData, "category_icon", 40);
+  const aspect = String(formData.get("category_aspect"));
+  const row = {
+    user_id: userId,
+    name,
+    slug,
+    icon: icon && ICON_CHOICES.includes(icon) ? icon : (preset?.icon ?? DEFAULT_CATEGORY_ICON),
+    color: preset?.color ?? CATEGORY_COLOR_VALUES[existing.length % CATEGORY_COLOR_VALUES.length],
+    cover_aspect: (COVER_ASPECT_VALUES as readonly string[]).includes(aspect)
+      ? (aspect as CoverAspect)
+      : (preset?.cover_aspect ?? "portrait"),
+    creator_label: text(formData, "category_creator_label", 30) ?? preset?.creator_label ?? DEFAULT_CREATOR_LABEL,
+    position: existing.reduce((max, c) => Math.max(max, c.position), -1) + 1,
+  };
+
+  const { data, error } = await supabase.from("categories").insert(row).select("*").single();
+  if (data) return data;
+
+  // Lost a race with another request that created the same slug: use theirs.
+  if (error?.code === "23505") {
+    const again = (await getCategories(supabase, userId)).find((c) => c.slug === slug);
+    if (again) return again;
+  }
+  throw new Error(error?.message ?? "Couldn’t create the category.");
+}
 
 function text(formData: FormData, key: string, max: number) {
   const value = String(formData.get(key) ?? "").trim();
@@ -52,12 +106,12 @@ export async function saveMedia(_prev: FormState, formData: FormData): Promise<F
   const supabase = await createClient();
 
   const id = text(formData, "id", 64);
-  const type = String(formData.get("type")) as MediaType;
+  const categoryName = text(formData, "category", 40);
   const status = String(formData.get("status") ?? "done") as MediaStatus;
   const title = text(formData, "title", 200);
   const ratingRaw = Number(formData.get("rating"));
 
-  if (!MEDIA_TYPE_VALUES.includes(type)) return { error: "Pick a media type." };
+  if (!categoryName) return { error: "Pick or type a category." };
   if (!MEDIA_STATUS_VALUES.includes(status)) return { error: "Pick a status." };
   if (!title) return { error: "Title is required." };
 
@@ -65,7 +119,6 @@ export async function saveMedia(_prev: FormState, formData: FormData): Promise<F
   if (link && !/^https?:\/\//i.test(link)) return { error: "Link must start with http:// or https://" };
 
   const values = {
-    type,
     status,
     title,
     creator: text(formData, "creator", 200),
@@ -91,7 +144,12 @@ export async function saveMedia(_prev: FormState, formData: FormData): Promise<F
   }
 
   const cover = formData.get("cover");
+  let categorySlug: string;
   try {
+    const category = await resolveCategory(supabase, user.id, categoryName, formData);
+    values.category_id = category.id;
+    categorySlug = category.slug;
+
     if (cover instanceof File && cover.size > 0) {
       values.cover_url = await uploadCover(supabase, user.id, cover);
     } else if (formData.get("remove_cover") === "on") {
@@ -112,7 +170,7 @@ export async function saveMedia(_prev: FormState, formData: FormData): Promise<F
     if (oldPath) await supabase.storage.from(COVER_BUCKET).remove([oldPath]);
   }
 
-  redirect(`/dashboard?type=${type}`);
+  redirect(`/dashboard?type=${categorySlug}`);
 }
 
 export async function deleteMedia(formData: FormData) {
@@ -125,11 +183,12 @@ export async function deleteMedia(formData: FormData) {
     .delete()
     .eq("id", id)
     .eq("user_id", user.id)
-    .select("type, cover_url")
+    .select("cover_url")
     .maybeSingle();
 
   const path = storagePathFromUrl(item?.cover_url ?? null);
   if (path) await supabase.storage.from(COVER_BUCKET).remove([path]);
 
-  redirect(item ? `/dashboard?type=${item.type}` : "/dashboard");
+  // The item's category may have just been removed (it was the last item in it).
+  redirect("/dashboard");
 }

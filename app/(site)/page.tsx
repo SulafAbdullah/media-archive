@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { getCurrentUser } from "@/lib/auth";
-import { MEDIA_TYPES } from "@/lib/media";
+import { CATEGORY_PRESETS } from "@/lib/media";
 
 const CATEGORY_IMAGES: Record<string, string> = {
   book: "/categories/books.jpg",
@@ -33,17 +33,18 @@ export default function HomePage() {
       <section aria-labelledby="categories-heading">
         <h2 id="categories-heading" className="mb-4 font-display text-2xl sm:text-3xl">What can you archive?</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {MEDIA_TYPES.map((t) => (
-            <div key={t.value} className="relative overflow-hidden rounded-2xl border border-line bg-sky">
+          {CATEGORY_PRESETS.map((t) => (
+            <div key={t.slug} className="relative overflow-hidden rounded-2xl border border-line bg-sky">
               <div className="relative aspect-[4/3]">
-                <Image src={CATEGORY_IMAGES[t.value]} alt="" fill sizes="(min-width: 640px) 33vw, 50vw" className="object-cover" />
+                <Image src={CATEGORY_IMAGES[t.slug]} alt="" fill sizes="(min-width: 640px) 33vw, 50vw" className="object-cover" />
               </div>
               <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1.5 rounded-xl bg-accent px-2 py-1 font-display text-lg text-navy shadow sm:text-xl">
-                <Icon name={t.icon} className="text-[20px]!" /> {t.label}
+                <Icon name={t.icon} className="text-[20px]!" /> {t.name}
               </span>
             </div>
           ))}
         </div>
+        <p className="mt-3 text-center text-muted">…or make up your own: podcasts, games, recipes, anything.</p>
       </section>
     </div>
   );

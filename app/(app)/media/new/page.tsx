@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MediaForm } from "@/components/MediaForm";
 import { requireUser } from "@/lib/auth";
-import { getMediaType } from "@/lib/media";
+import { getCategories } from "@/lib/categories";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Add media" };
 
@@ -18,7 +19,9 @@ export default function NewMediaPage({ searchParams }: PageProps<"/media/new">) 
 }
 
 async function NewMedia({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ type }] = await Promise.all([searchParams, requireUser("/media/new")]);
-  const defaultType = getMediaType(typeof type === "string" ? type : null)?.value;
-  return <MediaForm defaultType={defaultType} />;
+  const [{ type }, user] = await Promise.all([searchParams, requireUser("/media/new")]);
+  const supabase = await createClient();
+  const categories = await getCategories(supabase, user.id);
+  const defaultCategory = categories.find((c) => c.slug === type)?.name;
+  return <MediaForm categories={categories} defaultCategory={defaultCategory} />;
 }

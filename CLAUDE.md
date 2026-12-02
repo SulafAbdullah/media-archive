@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+**Roadmap / where to pick up:** see `TODO.md` (kept local, not committed).
+
 ## Project
 **Media Archive** is a multi-user app for logging books, movies, TV, music, videos and projects. Public archives live GitHub-style at `/[username]`, and the old `/u/:username` links redirect there. It's built with Next.js 16 (App Router), TypeScript, Tailwind v4 and Supabase (Auth, Postgres, Storage), and deploys to Vercel. The original static site ("What I Did This Summer") is in `legacy/` and is reference only, so don't edit it or import from it.
 
@@ -31,7 +33,8 @@ Commands: `npm run dev`, `npm run build` (also type-checks), `npm run lint`. The
 ## Data and auth
 - Schema: `supabase/migrations/0001_init.sql`. Tables:
   - `profiles`: created by a trigger on sign-up; the username comes from signup metadata.
-  - `media_items`, with enums `media_type` (book | movie | tv | music | video | project) and `media_status`.
+  - `categories` (per user: name, slug, icon, color, cover_aspect, creator_label). Created by `saveMedia` when an item uses a new name, and deleted by a DB trigger when their last item is removed or moved. `?type=<slug>` in URLs is the category slug.
+  - `media_items` (with `category_id`) and enum `media_status`. The migrations 0002/0003 replaced the old `media_type` enum; 0003 is only run after the categories code is live.
   - Keep `lib/types.ts` in sync with the schema; the types are written by hand.
 - **RLS is the real security boundary.** Server Actions still filter by `user_id` and re-check the user with `requireUser()`. Never trust client input for ownership.
 - Covers go to the public Storage bucket `covers` at `<user_id>/<uuid>.<ext>`. Upload happens in the `saveMedia` Server Action (5 MB limit; `serverActions.bodySizeLimit` is `6mb`). Old covers are deleted when replaced or removed.
@@ -48,7 +51,7 @@ Commands: `npm run dev`, `npm run build` (also type-checks), `npm run lint`. The
 
 ## Conventions
 - Server Actions live in `app/actions/*.ts`, return `FormState` (`{ error?, message? }`), and are used with `useActionState`. Client forms submit via `submitWithoutReset()` (`lib/forms.ts`) so React 19 doesn't clear the fields on a validation error.
-- Media-type labels, icons and cover aspect ratios all come from `MEDIA_TYPES` in `lib/media.ts`. Add new types there and to the SQL enum.
+- Categories are user data, not code: read them with `getCategories()` (`lib/categories.ts`) or embed them with `select("*, category:categories(*)")`. `CATEGORY_PRESETS` in `lib/media.ts` are only the starter suggestions (Books, Movies...) shown in the Add form and on the home page.
 - Styling:
   - Tailwind with tokens in `app/globals.css`: `bg`, `surface`, `surface-2`, `ink`, `muted`, `line`, plus the brand colors `accent` #FF6E43, `navy`, `sky`, `sun`.
   - Use `text-accent-ink` for orange text, because raw `accent` fails contrast on light backgrounds.

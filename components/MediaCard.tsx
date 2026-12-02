@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { STATUS_LABELS, getMediaType } from "@/lib/media";
+import { COVER_ASPECT_CLASS, STATUS_LABELS } from "@/lib/media";
 import type { MediaItem } from "@/lib/types";
 import { Icon } from "./Icon";
 
@@ -13,11 +13,11 @@ type Props = {
 };
 
 export function MediaCard({ item, editable, showType }: Props) {
-  const type = getMediaType(item.type);
+  const category = item.category;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className={`relative ${type?.aspect ?? "aspect-[2/3]"} bg-surface-2`}>
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <div className={`relative ${COVER_ASPECT_CLASS[category?.cover_aspect ?? "portrait"]} bg-surface-2`}>
         {item.cover_url ? (
           <Image
             src={item.cover_url}
@@ -28,12 +28,12 @@ export function MediaCard({ item, editable, showType }: Props) {
           />
         ) : (
           <div className="grid h-full place-items-center text-sky">
-            <Icon name={type?.icon ?? "image"} className="text-5xl!" />
+            <Icon name={category?.icon ?? "image"} className="text-5xl!" />
           </div>
         )}
 
         <div className="absolute left-2 top-2 flex gap-1">
-          {showType && <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{type?.singular}</span>}
+          {showType && category && <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{category.name}</span>}
           {!item.is_public && (
             <span className="grid place-items-center rounded-full bg-black/60 px-1.5 py-0.5 text-white" title="Private">
               <Icon name="lock" className="text-sm!" />
@@ -45,7 +45,7 @@ export function MediaCard({ item, editable, showType }: Props) {
           <Link
             href={`/media/${item.id}/edit`}
             aria-label={`Edit ${item.title}`}
-            className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-navy opacity-100 shadow transition hover:bg-accent sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+            className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-full bg-white/90 text-navy opacity-100 shadow transition hover:bg-accent sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
           >
             <Icon name="edit" className="text-lg!" />
           </Link>
@@ -54,14 +54,10 @@ export function MediaCard({ item, editable, showType }: Props) {
 
       <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
         <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base" dir="auto">
-          {item.link ? (
-            <a href={item.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
-              {item.title}
-              <Icon name="open_in_new" className="ml-1 align-[-2px] text-sm! text-muted" />
-            </a>
-          ) : (
-            item.title
-          )}
+          {/* Stretched link: the whole card opens the detail page. */}
+          <Link href={`/media/${item.id}`} className="after:absolute after:inset-0 hover:underline">
+            {item.title}
+          </Link>
         </h3>
         {item.creator && <p className="truncate text-xs text-muted sm:text-sm">{item.creator}</p>}
 

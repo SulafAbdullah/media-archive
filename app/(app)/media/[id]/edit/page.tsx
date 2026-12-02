@@ -7,6 +7,7 @@ import { DeleteButton } from "@/components/DeleteButton";
 import { Icon } from "@/components/Icon";
 import { MediaForm } from "@/components/MediaForm";
 import { requireUser } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { MediaItem } from "@/lib/types";
 
@@ -30,6 +31,7 @@ async function EditMedia({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser(`/media/${id}/edit`);
   const supabase = await createClient();
 
+  const categories = await getCategories(supabase, user.id);
   const { data: item } = await supabase
     .from("media_items")
     .select("*")
@@ -47,7 +49,7 @@ async function EditMedia({ params }: { params: Promise<{ id: string }> }) {
           <DeleteButton title={item.title} />
         </form>
       </div>
-      <MediaForm item={item as MediaItem} />
+      <MediaForm item={item as MediaItem} categories={categories} />
     </>
   );
 }

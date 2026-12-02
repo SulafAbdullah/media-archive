@@ -7,11 +7,24 @@
 --
 -- Covers point at images bundled in /public/covers, so they work without uploading.
 
+-- Needs migration 0002 (categories). Creates the categories it uses first.
+insert into public.categories (user_id, slug, name, icon, color, cover_aspect, creator_label, position)
+select p.id, c.slug, c.name, c.icon, c.color, c.cover_aspect, c.creator_label, c.position
+from public.profiles p, (values
+  ('book',    'Books',    'menu_book',   'accent', 'portrait', 'Author',    0),
+  ('movie',   'Movies',   'movie',       'sky',    'portrait', 'Director',  1),
+  ('tv',      'TV Shows', 'tv',          'navy',   'portrait', 'Creator',   2),
+  ('music',   'Music',    'music_note',  'sun',    'square',   'Artist',    3),
+  ('video',   'Videos',   'play_circle', 'accent', 'wide',     'Channel',   4)
+) as c (slug, name, icon, color, cover_aspect, creator_label, position)
+where p.username = 'YOUR_USERNAME'
+on conflict (user_id, slug) do nothing;
+
 with me as (
   select id from public.profiles where username = 'YOUR_USERNAME'
 )
-insert into public.media_items (user_id, type, title, creator, cover_url, link, tags, consumed_on)
-select me.id, v.type::public.media_type, v.title, v.creator, v.cover_url, v.link, v.tags, date '2024-08-01'
+insert into public.media_items (user_id, category_id, title, creator, cover_url, link, tags, consumed_on)
+select me.id, cat.id, v.title, v.creator, v.cover_url, v.link, v.tags, date '2024-08-01'
 from me, (values
   -- Books
   ('book',  'Midnight Library',          'Matt Haig',         '/covers/midnight-library.jpg',         null, array['summer-2024']),
@@ -40,4 +53,5 @@ from me, (values
   -- Videos
   ('video', 'Engineers Diary: Episode 1',  null, '/covers/engineers-diary.jpg',   'https://youtu.be/TO4II7tOrc8',  array['summer-2024']),
   ('video', 'Capcut VS Davinci Resolve',   null, '/covers/capcut-vs-davinci.png', 'https://youtu.be/-WWUol9njGA',  array['summer-2024'])
-) as v(type, title, creator, cover_url, link, tags);
+) as v(type, title, creator, cover_url, link, tags)
+join public.categories cat on cat.user_id = me.id and cat.slug = v.type;

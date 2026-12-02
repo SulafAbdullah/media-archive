@@ -1,5 +1,21 @@
-export const MEDIA_TYPE_VALUES = ["book", "movie", "tv", "music", "video", "project"] as const;
-export type MediaType = (typeof MEDIA_TYPE_VALUES)[number];
+export const COVER_ASPECT_VALUES = ["portrait", "square", "wide"] as const;
+export type CoverAspect = (typeof COVER_ASPECT_VALUES)[number];
+
+export const CATEGORY_COLOR_VALUES = ["accent", "sky", "sun", "navy"] as const;
+export type CategoryColor = (typeof CATEGORY_COLOR_VALUES)[number];
+
+/** Created automatically when an item uses a new name; removed when its last item goes. */
+export type Category = {
+  id: string;
+  user_id: string;
+  name: string;
+  slug: string;
+  icon: string;
+  color: CategoryColor;
+  cover_aspect: CoverAspect;
+  creator_label: string;
+  position: number;
+};
 
 export const MEDIA_STATUS_VALUES = ["planned", "in_progress", "done"] as const;
 export type MediaStatus = (typeof MEDIA_STATUS_VALUES)[number];
@@ -16,7 +32,9 @@ export type Profile = {
 export type MediaItem = {
   id: string;
   user_id: string;
-  type: MediaType;
+  category_id: string | null;
+  /** Present when the query embeds it: select("*, category:categories(*)"). */
+  category?: Category | null;
   title: string;
   creator: string | null;
   cover_url: string | null;

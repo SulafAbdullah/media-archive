@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { MediaGrid, MediaGridSkeleton } from "@/components/MediaGrid";
 import { ShareButton } from "@/components/ShareButton";
 import { getCurrentUser } from "@/lib/auth";
-import { MEDIA_TYPES, getMediaType } from "@/lib/media";
+import { getCategories } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { MediaItem, Profile } from "@/lib/types";
 
@@ -49,21 +49,25 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
   if (!profile) notFound();
 
   const supabase = await createClient();
-  const [{ data }, viewer] = await Promise.all([
+  const [{ data }, categories, viewer] = await Promise.all([
     supabase
       .from("media_items")
-      .select("*")
+      .select("*, category:categories(*)")
       .eq("user_id", profile.id)
       .eq("is_public", true)
       .order("created_at", { ascending: false }),
+    getCategories(supabase, profile.id),
     getCurrentUser(),
   ]);
 
   const all = (data ?? []) as MediaItem[];
-  const type = getMediaType(typeof query.type === "string" ? query.type : null);
-  const items = type ? all.filter((i) => i.type === type.value) : all;
+  const type = categories.find((c) => c.slug === query.type);
+  const items = type ? all.filter((i) => i.category_id === type.id) : all;
+  // Tabs only for categories that have at least one public item.
   const counts = new Map<string, number>();
-  for (const item of all) counts.set(item.type, (counts.get(item.type) ?? 0) + 1);
+  for (const item of all) {
+    if (item.category_id) counts.set(item.category_id, (counts.get(item.category_id) ?? 0) + 1);
+  }
 
   const isOwner = viewer?.id === profile.id;
   const name = profile.display_name || profile.username;
@@ -111,14 +115,14 @@ async function PublicProfile({ params, searchParams }: { params: Params; searchP
       <section aria-label={`${name}'s archive`} className="min-w-0">
         <nav aria-label="Filter by type" className="-mx-4 mb-5 flex gap-2 overflow-x-auto border-b border-line px-4 pb-3 sm:mx-0 sm:px-0">
           <FilterTab href={base} active={!type} label="All" count={all.length} />
-          {MEDIA_TYPES.filter((t) => counts.has(t.value)).map((t) => (
+          {categories.filter((c) => counts.has(c.id)).map((c) => (
             <FilterTab
-              key={t.value}
-              href={`${base}?type=${t.value}`}
-              active={type?.value === t.value}
-              label={t.label}
-              icon={t.icon}
-              count={counts.get(t.value) ?? 0}
+              key={c.id}
+              href={`${base}?type=${c.slug}`}
+              active={type?.id === c.id}
+              label={c.name}
+              icon={c.icon}
+              count={counts.get(c.id) ?? 0}
             />
           ))}
         </nav>
