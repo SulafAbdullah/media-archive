@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -36,7 +37,10 @@ export function MenuButton({ children }: { children: ReactNode }) {
         <Icon name="menu" />
       </button>
 
-      {open && (
+      {/* Portaled to <body>: the header's backdrop-blur would otherwise make it
+          the containing block for this fixed overlay and squeeze it into 56px. */}
+      {open &&
+        createPortal(
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button aria-label="Close menu" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div
@@ -59,8 +63,9 @@ export function MenuButton({ children }: { children: ReactNode }) {
             </div>
             {children}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }
